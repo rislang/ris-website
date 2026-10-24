@@ -1,0 +1,47 @@
+doctype html
+html lang="en"
+  head
+    meta charset="utf-8"
+    meta name="viewport" content="width=device-width, initial-scale=1"
+    title= title
+    meta name="description" content="ris is an agent-first, Ruby-like language: an agent writes the code, the compiler guides it to fast, safe native code that humans can read. Tape memory, no GC on the hot path."
+    meta property="og:title" content=title
+    meta property="og:url" content="https://rislang.com/#{file == "index.html" ? "" : file}"
+    link rel="icon" href="favicon.svg" type="image/svg+xml"
+    link rel="preconnect" href="https://fonts.googleapis.com"
+    link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=JetBrains+Mono:wght@400;600&family=Inter:ital,wght@0,400;0,500;0,600;1,800&display=swap"
+    link rel="stylesheet" href="site.css"
+    script src="logo.js" defer=true
+  body
+    header.top
+      a.brand href="./"
+        svg.logo viewBox="0 24 200 76" role="img" aria-label="ris"
+          g.tracks
+            rect x="2.5" y="40.5" width="51" height="7"
+            rect x="14.5" y="58.5" width="41" height="7"
+            rect x="26.5" y="76.5" width="31" height="7"
+          g.cells
+          text x="64" y="92" font-family="Inter, sans-serif" font-weight="800" font-style="italic" font-size="84" letter-spacing="-3" fill="currentColor" ris
+        span.ver= "v#{VERSION}"
+      nav
+        - PAGES.each do |page|
+          - target, _t, label = page
+          a href=(target == "index.html" ? "./" : target) class=(target == file ? "on" : nil) = label
+        a href=REPO GitHub
+    main!= content
+    footer
+      p
+        ' ris
+        = VERSION
+        '  is a prototype, an experimental fork of
+        a href="https://github.com/iyilang/iyi" iyi
+        ' , itself built on
+        a href="https://crystal-lang.org" Crystal
+        | .
+      p
+        ' Thanks to Serdar Dogruyol (iyi), Wouter van Oortmerssen
+        a href="https://github.com/aardappel/goose" (Goose)
+        ' , the Crystal and Ruby communities. Apache 2.0.
+      p.built
+        ' This site is a ris program: Slim templates rendered onto one tape.
+        a href="https://github.com/rislang/rislang.com" Its source.

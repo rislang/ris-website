@@ -1,0 +1,23 @@
+# Local preview: ris run site.ri && ris run serve.ri
+# Optional port: ris run serve.ri -- 8001
+module serve
+
+import std/file::{File}
+import std/socket::{IyiSocket}
+import std/http::{Server}
+import std/fileserver::{FileServer}
+
+root = File.join(__DIR__, "_site")
+unless File.exists?(File.join(root, "index.html"))
+  raise "Build the site first: ris run site.ri"
+end
+
+port = Program.args.empty? ? 8000 : Program.args[0].to_i
+listener = IyiSocket.listen("127.0.0.1", port)
+puts "Preview: http://localhost:#{listener.local_port}/"
+puts "Learn:   http://localhost:#{listener.local_port}/learn.html"
+puts "Press Ctrl+C to stop. Rebuild with ris run site.ri, then refresh."
+
+Server.serve(listener) do |request|
+  FileServer.serve(root, request)
+end

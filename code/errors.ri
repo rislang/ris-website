@@ -1,0 +1,23 @@
+pub struct ParseError
+  getter message : String
+  def initialize(@message : String)
+  end
+end
+impl Error for ParseError
+end
+
+pub def parse_age(text : String) : Int32 | ParseError
+  age = text.to_i?
+  return ParseError.new("not a number: #{text}") unless age
+  age
+end
+
+def greet(text : String) : String | ParseError
+  "age #{parse_age(text)!}"           # `!` returns the error to the caller
+end
+
+puts greet("41").or_panic             # => age 41
+case r = greet("x")
+in String     then puts r
+in ParseError then puts it.message    # `it` is the narrowed value
+end

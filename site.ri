@@ -1,0 +1,106 @@
+# rislang.com, generated: every page is a Slim template rendered onto one
+# tape, written to `_site/`, and the tape is freed when the build ends.
+#
+#   ris run site.ri            # writes _site/
+#   ris run site.ri -- out     # writes out/
+module site
+
+import std/dir::{Dir}
+import std/file::{File}
+import github.com/domify/slim::{Slim}
+import highlight::{highlight}
+
+VERSION = "0.1.0"
+REPO    = "https://github.com/rislang/ris"
+BENCH   = "https://github.com/rislang/ris-bench"
+SLIM    = "https://github.com/domify/slim"
+
+# Where ris takes its ideas from: language, then what it brings.
+INFLUENCES = [
+  {"Ruby", "Code that reads like prose: blocks, each, map, do … end."},
+  {"Crystal", "Static types, nil-safety, native code through LLVM."},
+  {"iyi", "Fast modular rebuilds; check, fix, lsp and mcp for agents."},
+  {"Rust", "pub, impl, closed classes, errors as return values."},
+  {"Go", "Imports by URL, one fmt, fibers and channels."},
+  {"Goose", "Tape memory: bump-allocated, freed at once, with no GC."},
+]
+
+# How ris keeps an agent on track: what, then how.
+AGENT_LOOP = [
+  {"LEARN.md", "Written for agents: what to read, in which order, and the rules that differ from Ruby."},
+  {"ris mcp", "The compiler's verbs as MCP tools: check, fix, context and test. Nothing to configure."},
+  {"ris check", "Type-check only, fast. Errors are the exit code; -f json makes them data."},
+  {"ris fix", "Applies the compiler's did-you-mean edits until the code is clean."},
+  {"Static types", "Nil-safety and closed classes: a wrong guess fails at compile time, not in production."},
+  {"Safe by rule", "No pointers outside FFI, and no tape value outliving its tape. The compiler refuses both."},
+]
+
+# respond.ri, 1.6M DTOs, release, median of 9 (ris-bench).
+RESPOND_HEAD = ["", "ris", "Goose", "C++", "Rust", "Go", "Ruby²"]
+RESPOND = [
+  ["Time", "0.67 s", "0.67 s", "0.97 s", "1.18 s", "1.67 s", "118 s"],
+  ["Memory", "1.7 MB", "2.0 MB", "4.1 MB", "2.3 MB", "8.7 MB", "15 MB"],
+  ["Heap allocated", "0", "0", "1.7 GB", "1.6 GB", "1.7 GB", "2.2G objects"],
+]
+
+# The Campfire port, the whole app, 2026-10-17: language, then 1 core
+# req/s, p99, memory, 8 CPUs req/s, p99, memory.
+CAMPFIRE = [
+  ["ris", "6,847", "11 ms", "20 MB", "21,822", "11 ms", "172 MB"],
+  ["Rust", "7,066", "16 ms", "52 MB", "20,639", "7 ms", "70 MB"],
+  ["Rails¹", "444", "226 ms", "309 MB", "", "", ""],
+]
+
+# Tape against heap, ris-bench, median of 9.
+TAPE_BENCH = [
+  ["respond, 1.6M DTOs", "0.67 s, 2.0 MB", "0.67 s, 1.7 MB", "1.55 s, 7.6 MB"],
+  ["bintrees", "0.06 s, 7.9 MB", "0.10 s, 7.1 MB", "0.32 s, 24 MB"],
+  ["words", "0.22 s, 68 MB", "0.34 s, 90 MB", "0.54 s, 175 MB"],
+  ["graph_csr", "0.64 s, 109 MB", "1.06 s, 108 MB", "1.06 s, 174 MB"],
+]
+
+# The site's pages: file, title, nav label.
+PAGES = [
+  {"index.html", "ris: Ruby on tape memory, without the GC", "Home"},
+  {"learn.html", "Learn ris", "Learn"},
+]
+
+def code(name : String) : String
+  highlight(File.read(File.join(__DIR__, "code", name)))
+end
+
+def layout(file : String, title : String, content : Str) : Str
+  Slim.render("views/layout.slim", content.bytesize + 4096)
+end
+
+def home : Str
+  install = File.read(File.join(__DIR__, "code", "install.txt"))
+  Slim.render("views/index.slim", 32768)
+end
+
+def learn : Str
+  agent_prompt = File.read(File.join(__DIR__, "code", "agent-prompt.txt"))
+  Slim.render("views/learn.slim", 131072)
+end
+
+dest = Program.args.first? || File.join(__DIR__, "_site")
+Dir.mkdir_p(dest)
+
+tape do
+  PAGES.each do |page|
+    file, title, _label = page
+    content = case file
+              when "index.html" then home
+              else                   learn
+              end
+    File.write(File.join(dest, file), layout(file, title, content).to_heap)
+    puts "wrote " + file
+  end
+end
+
+assets = File.join(__DIR__, "assets")
+Dir.children(assets).each do |name|
+  File.write(File.join(dest, name), File.read(File.join(assets, name)))
+  puts "copied #{name}"
+end
+File.write(File.join(dest, "CNAME"), "rislang.com\n")

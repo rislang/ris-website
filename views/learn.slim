@@ -1,0 +1,187 @@
+article.doc
+  p.eyebrow Learn
+  h1 Learn ris
+  p.lead
+    ' ris combines Ruby-style syntax, static types and tape memory for short-lived data. This guide covers its tape syntax, APIs and lifetime rules, with runnable examples.
+  p
+    ' ris source files use .ri and the ris command. Ordinary String, Array, Hash and class instances remain GC-managed. A tape is for data with one bounded lifetime; opening one does not redirect ordinary allocations.
+
+  h2 Teach your agent ris first
+  p The ris repository has LEARN.md, written for agents: what to read, in which order, and the rules that differ from Ruby and Crystal. Point your agent at it.
+  p Copy this prompt into your agent:
+  pre.code
+    code= agent_prompt
+
+  nav.learn-toc aria-label="On this page"
+    a href="#hello" Hello, ris
+    a href="#crystal" Crystal and iyi code
+    a href="#why" Why tape is fast
+    a href="#str" Str: text
+    a href="#ary" Ary: arrays
+    a href="#tre" Tre: trees
+    a href="#render" Render HTML
+    a href="#serve" Serve a page
+    a href="#model" How a tape lives
+    a href="#keep" Keep what you need
+    a href="#reference" Going further
+
+  h2 id="hello" Hello, ris
+  p A ris program is a .ri file. Ordinary code reads like Ruby, and its values live on the GC heap as usual. You only reach for a tape where it pays.
+  pre.code
+    code!= code("learn-hello.ri")
+
+  h2 id="crystal" Crystal and iyi code
+  p
+    ' ris is built on
+    a href="https://github.com/iyilang/iyi" iyi
+    ' , a fork of
+    a href="https://crystal-lang.org" Crystal
+    ' , so ordinary Crystal and iyi code runs too: classes, records, typed methods, blocks and unions. A few rules differ, for example files are modules imported with import, and errors are union values instead of exceptions. LEARN.md in the ris repository lists them. Tape, in the next sections, is not part of Crystal or iyi; it is what ris adds.
+  pre.code
+    code!= code("learn-crystal.ri")
+
+  h2 id="why" Why tape is fast
+  p
+    ' Tape memory is ris's own, inspired by Wouter van Oortmerssen's
+    a href="https://github.com/aardappel/goose" Goose
+    | .
+  p Most programs make lots of small values that live for a moment: the strings of one HTTP response, the tokens of one parse, the rows of one batch. In Ruby, Go or Java each of them is a separate object on the GC heap, and that costs three times.
+  ul
+    li
+      strong Allocation.
+      '  The allocator has to find a free slot of the right size and record the new object.
+    li
+      strong Collection.
+      '  Later the GC walks live objects to find out which ones are garbage, then frees them one by one. The more objects, the more work, and the more memory sits waiting to be collected.
+    li
+      strong Scattered memory.
+      '  Objects made together end up in different places. The CPU reads memory in 64-byte cache lines, so every jump is a likely cache miss.
+  p A tape removes all three. Allocation writes the value right after the previous one and moves a pointer: one addition. Values made together sit together, so reading them runs through memory in order and the CPU's prefetcher keeps up. When the work is done, the whole tape is released in one step, without looking at a single value. There is nothing for a GC to trace.
+  pre.code
+    code!= code("learn-why.ri")
+
+  h3 id="measured" Measured
+  .table-wrap
+    table
+      thead
+        tr
+          th median of 9, ris-bench
+          th Goose
+          th.us ris tape
+          th ris heap
+      tbody
+        - TAPE_BENCH.each do |row|
+          tr
+            - row.each_with_index do |cell, i|
+              - if i == 0
+                th= cell
+              - else
+                td class=(i == 2 ? "us" : nil) = cell
+  p.note Recorded on respond: C++ 0.97 s, Rust 1.18 s, Go 1.67 s.
+
+
+  h3 And Rust, which has no GC?
+  p Rust skips collection, but not allocation. A String or Vec in Rust still asks malloc for its own block and gives it back with free when it is dropped, one value at a time. In the respond benchmark the Rust program allocated 1.6 GB this way; ris allocated nothing on the heap. Each malloc and free is cheap, but millions of them add up, and the blocks still land wherever the allocator finds room.
+  p Rust can do the same as a tape with an arena crate such as bumpalo: then respond takes 1.03 s, against 0.67 s for ris. The difference is the default. In Rust the arena is an opt-in library and the lifetimes are yours to thread through the code; in ris every tape do block is an arena, the standard library writes into it, and the compiler checks that nothing escapes.
+  p The Campfire chat app shows both sides. On its busiest page alone (40 messages, 364 KB of HTML, the same bytes from each), ris serves 10,692 requests/s on one core against Rust's 7,311, with a p99 of 7 ms against 76 ms; on eight cores 34,762 against 23,180. Through the whole app, with routes, sessions, queries and caches, the two are level on one core (about 6,900 requests/s, ris p99 12-14 ms, Rust 17 ms) and ris is slightly ahead on eight (21,249-22,300 against 20,585), where Rust keeps the lower p99. Rust still runs fewer instructions per request; ris wins back the time in memory.
+
+
+  h3 Goose and ris
+  .compare
+    - [{"No heap, no GC", "Tape beside iyi's GC", "Long-lived data stays on the GC"}, {"Scope end frees", "Def, loop, block keeping nothing", "Proven; not past next"}, {"One growing value, unmoved", "Own region, moved once", "No refs into elements"}, {"No escaping closures", "For tape values only", "Procs are heap values"}, {"Shared-nothing threads", "No tape value on a channel", "Send bytes on the heap"}].each do |row|
+      - goose, ris, why = row
+      .row
+        .g= goose
+        .r= ris
+        .w= why
+
+
+  h2 Tape types: Str, Ary and Tre
+  p Data on a tape uses a small, closed set of types, each named with three letters of its heap type: Str for String, Ary for Array and Tre for a tree. They work like their heap types but live on the tape and are freed with it.
+
+  h3 id="str" Str: text
+  p as_tape lets you look at a String through a tape. split, each_line and slices give you views into the same bytes, so reading a log, a CSV or a request costs no copies. Str.new copies text onto the tape, and Str::Scanner reads it piece by piece.
+  pre.code
+    code!= code("learn-parse.ri")
+
+  h3 id="ary" Ary: arrays
+  p Ary(T) holds numbers, Str values or @[OnTape] records, with map, select, sorted and sum. Give it a size up front and it never grows.
+  pre.code
+    code!= code("learn-ary.ri")
+
+  h3 id="tre" Tre: trees
+  p Tre(T) is a tree written in order with open, leaf and close, the layout fast JSON parsers use. It fits threads, menus, parsed documents: anything nested.
+  pre.code
+    code!= code("learn-tre.ri")
+
+  h2 id="render" Render HTML
+  p Str.build gives you a writer. Write text, numbers and escaped HTML into it, and the page is built in one place on the tape instead of out of many small strings.
+  pre.code
+    code!= code("learn-render.ri")
+
+  h2 id="serve" Serve a page
+  p Server.answer gives every request its own tape. The request, its path and the response you write all live there and are freed together once the response is sent: one step, nothing left for the GC.
+  pre.code
+    code!= code("learn-serve.ri")
+
+  h2 id="model" How a tape lives
+  ul
+    li
+      code tape do … end
+      '  opens the running fiber's tape: bump allocation over mappings,
+      ' chained when full, never moved.
+    li
+      ' Nested blocks share the active tape. Its owning block releases it, on
+      ' normal and early exits, including panic.
+    li
+      code local_tape do … end
+      '  owns a separate tape, for temporaries to free before the outer block
+      ' ends.
+    li
+      ' Tapes follow fibers across switches; a spawned fiber has its own.
+    li
+      ' Used tape words are scanned as roots, so a tape value can hold a
+      ' reference to an ordinary heap object.
+
+
+  h3 The rule: no tape value survives its block
+  p
+    ' The compiler checks it. A tape value may be a local, an argument, a
+    ' result, an
+    code @[OnTape]
+    '  field or a
+    code Ary
+    '  element. It may not be a class field, sit in an
+    code Array(Str)
+    ' , be captured by a proc or cross a channel.
+  p
+    ' To keep a value, copy it by name while its source is alive:
+    code to_heap
+    | . Better still, write tape text straight to a file or socket.
+
+
+  h2 id="keep" Keep what you need
+  p A tape value cannot outlive its tape; the compiler checks this. When a result has to live on, copy it to the heap with to_heap before the tape ends.
+  pre.code
+    code!= code("learn-keep.ri")
+
+  h2 id="reference" Going further
+  p These examples cover everyday use. Typed records, scanners, binary fields, flat records and links are documented in the ris repository, each with a runnable example.
+  ul
+    li
+      a href="#{REPO}/blob/master/doc/TAPE_API.md" Tape API, with examples
+    li
+      a href="#{REPO}/blob/master/TAPE_DESIGN.md" Tape design and lifetime rules
+    li
+      a href="#{REPO}/tree/master/samples/ris" Sample programs
+  h2 The language behind ris
+  p
+    ' ris is built on iyi, a fork of Crystal. For the underlying language—modules, types, methods, blocks, traits and errors—
+    a href="https://github.com/iyilang/iyi#more-of-the-language" learn the iyi language
+    '  or read the
+    a href="https://github.com/iyilang/iyi/blob/master/SPEC.md" iyi language specification
+    | .
+
+  p.next
+    a.btn.primary href="./#install" Install ris
+    a.btn href="#{REPO}/blob/master/TAPE_DESIGN.md" Read TAPE_DESIGN.md

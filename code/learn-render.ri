@@ -1,0 +1,17 @@
+# Render an HTML list straight onto a tape and print it. No string is
+# built and thrown away per item.
+PRODUCTS = [{"Tea", 450}, {"Coffee <dark roast>", 600}]
+
+tape do
+  page = Str.build(256) do |html|
+    html << "<ul>\n"
+    PRODUCTS.each do |product|
+      name, cents = product
+      html << "  <li>"
+      html.append_html_escaped(name)  # < and > become &lt; and &gt;
+      html << ": " << cents << " cents</li>\n"
+    end
+    html << "</ul>"
+  end
+  puts page
+end

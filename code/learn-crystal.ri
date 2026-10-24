@@ -1,0 +1,21 @@
+# Crystal and iyi code runs as it is: classes, records, typed
+# methods and hashes. LEARN.md lists the few rules that differ.
+record Book, title : String, pages : Int32
+
+class Shelf
+  def initialize
+    @books = [] of Book
+  end
+
+  def add(book : Book) : self
+    @books << book
+    self
+  end
+
+  def total_pages : Int32
+    @books.sum(&.pages)
+  end
+end
+
+shelf = Shelf.new.add(Book.new("Dune", 412)).add(Book.new("Emma", 474))
+puts shelf.total_pages # 886

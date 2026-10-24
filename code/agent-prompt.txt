@@ -1,0 +1,7 @@
+Learn ris: clone https://github.com/rislang/ris to ~/src/ris (or git pull),
+then read and follow ~/src/ris/LEARN.md. Run one small example to check you
+understand it.
+
+Then build a blog in ris: a home page listing posts, post pages, posts from
+local Markdown files, responsive HTML and CSS, served by a ris HTTP server.
+Run it and tell me how to start it.

@@ -1,0 +1,12 @@
+module site
+
+import std/file::{File}
+import github.com/domify/slim::{Slim}
+
+def page(title : String, content : Str) : Str
+  Slim.render("views/layout.slim", 8192)
+end
+
+tape do # every page is built on one tape, then freed
+  File.write("_site/index.html", page("ris", home).to_heap)
+end

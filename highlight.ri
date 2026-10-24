@@ -1,0 +1,90 @@
+# ris source as HTML with <span>s for comments, strings, keywords, types and
+# symbols. A small lexer, not a parser: it only has to colour the samples on
+# this site. Every character of the source is escaped.
+module highlight
+
+import std/text
+
+KEYWORDS = %w(module import pub def end do if elsif else unless case in when
+  then while return next break struct class impl getter yield tape local_tape
+  self nil true false of is_a? it)
+
+def escape(c : Char) : String
+  case c
+  when '<' then "&lt;"
+  when '>' then "&gt;"
+  when '&' then "&amp;"
+  when '"' then "&quot;"
+  else          c.to_s
+  end
+end
+
+def word_char?(c : Char) : Bool
+  c.ascii_alphanumeric? || c == '_' || c == '?' || c == '!'
+end
+
+def span(io : String::Builder, css : String, text : String) : Nil
+  io << "<span class=\"" << css << "\">"
+  text.each_char { |c| io << escape(c) }
+  io << "</span>"
+end
+
+pub def highlight(source : String) : String
+  chars = source.chars
+  String.build do |io|
+    i = 0
+    while i < chars.size
+      c = chars[i]
+      if c == '#'
+        j = i
+        while j < chars.size && chars[j] != '\n'
+          j += 1
+        end
+        span(io, "c", chars[i...j].join)
+        i = j
+      elsif c == '"' || c == '`'
+        j = i + 1
+        while j < chars.size && chars[j] != c && chars[j] != '\n'
+          j += 1 if chars[j] == '\\'
+          j += 1
+        end
+        j = chars.size - 1 if j >= chars.size
+        span(io, "s", chars[i..j].join)
+        i = j + 1
+      elsif c == '@' && chars[i + 1]? == '['
+        j = i
+        while j < chars.size && chars[j] != ']'
+          j += 1
+        end
+        span(io, "a", chars[i..j].join)
+        i = j + 1
+      elsif c.ascii_letter? || c == '_' || c == '@'
+        j = i + 1
+        while j < chars.size && word_char?(chars[j])
+          j += 1
+        end
+        word = chars[i...j].join
+        if KEYWORDS.includes?(word)
+          span(io, "k", word)
+        elsif c.ascii_uppercase?
+          span(io, "t", word)
+        elsif c == '@'
+          span(io, "v", word)
+        else
+          word.each_char { |w| io << escape(w) }
+        end
+        i = j
+      elsif c.ascii_number?
+        j = i
+        while j < chars.size && (word_char?(chars[j]) || chars[j] == '.') && !(chars[j] == '.' && chars[j + 1]? == '.')
+          j += 1
+        end
+        span(io, "n", chars[i...j].join)
+        i = j
+      else
+        io << escape(c)
+        i += 1
+      end
+    end
+  end
+end

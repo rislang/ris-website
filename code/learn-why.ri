@@ -1,0 +1,19 @@
+total = 0
+
+# Heap: each string is a separate GC object. The GC finds room for it,
+# keeps track of it and later has to find out it is garbage.
+100_000.times do |i|
+  line = "user #{i}"
+  total += line.bytesize
+end
+
+# Tape: each string is written right after the previous one. Allocating
+# moves a pointer; when the round ends the pointer moves back.
+tape do
+  100_000.times do |i|
+    line = Str.build { |writer| writer << "user " << i }
+    total += line.bytesize
+  end
+end # the whole tape is released here, in one step
+
+puts total # 1977780
