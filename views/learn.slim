@@ -87,8 +87,13 @@ article.doc
 
 
   h3 Goose and ris
+  p Goose's rule on the left, what ris does instead in the middle, and why ris differs on the right.
   .compare
-    - [{"No heap, no GC", "Tape beside iyi's GC", "Long-lived data stays on the GC"}, {"Scope end frees", "Def, loop, block keeping nothing", "Proven; not past next"}, {"One growing value, unmoved", "Own region, moved once", "No refs into elements"}, {"No escaping closures", "For tape values only", "Procs are heap values"}, {"Shared-nothing threads", "No tape value on a channel", "Send bytes on the heap"}].each do |row|
+    .row.head
+      .g Goose
+      .r ris
+      .w Why ris differs
+    - GOOSE_RIS.each do |row|
       - goose, ris, why = row
       .row
         .g= goose
@@ -177,8 +182,8 @@ article.doc
   h2 The language behind ris
   p
     ' ris is built on iyi, a fork of Crystal. For the underlying language—modules, types, methods, blocks, traits and errors—
-    a href="https://github.com/iyilang/iyi#more-of-the-language" learn the iyi language
-    '  or read the
+    a> href="https://github.com/iyilang/iyi#more-of-the-language" learn the iyi language
+    ' or read the
     a href="https://github.com/iyilang/iyi/blob/master/SPEC.md" iyi language specification
     | .
 

@@ -59,9 +59,20 @@ TAPE_BENCH = [
   ["graph_csr", "0.64 s, 109 MB", "1.06 s, 108 MB", "1.06 s, 174 MB"],
 ]
 
+# Goose and ris, the main rows of TAPE_DESIGN.md: Goose, ris tape, why.
+GOOSE_RIS = [
+  {"No heap, no GC", "Tape beside iyi's GC", "Long-lived data stays on the GC"},
+  {"Scope end frees", "Def, loop, block keeping nothing", "Proven; not past next"},
+  {"No annotations", "Block lifetimes, @[TapeToHeap]", "The GC holds the rest"},
+  {"No escaping closures", "For tape values only", "Procs are heap values"},
+  {"Shared-nothing threads", "No tape value on a channel", "Send bytes on the heap"},
+  {"No growth across recursion", "No such limit", "Regions, not one stack"},
+]
+
 # The site's pages: file, title, nav label.
 PAGES = [
   {"index.html", "ris: Ruby on tape memory, without the GC", "Home"},
+  {"packs.html", "Packs: ris packages", "Packs"},
   {"learn.html", "Learn ris", "Learn"},
 ]
 
@@ -78,6 +89,11 @@ def home : Str
   Slim.render("views/index.slim", 32768)
 end
 
+def packs : Str
+  packs_mod = "module example.com/me/app\n\nrequire github.com/domify/slim v0.3.0\n"
+  Slim.render("views/packs.slim", 16384)
+end
+
 def learn : Str
   agent_prompt = File.read(File.join(__DIR__, "code", "agent-prompt.txt"))
   Slim.render("views/learn.slim", 131072)
@@ -91,6 +107,7 @@ tape do
     file, title, _label = page
     content = case file
               when "index.html" then home
+              when "packs.html" then packs
               else                   learn
               end
     File.write(File.join(dest, file), layout(file, title, content).to_heap)

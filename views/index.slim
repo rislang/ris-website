@@ -1,6 +1,6 @@
 section.hero
   .hero-text
-    p.eyebrow <b>R</b>ubyist <b>i</b>n <b>s</b>tackless memory, with agents
+    p.eyebrow ris aka <b>R</b>ubyist <b>i</b>n <b>s</b>tackless memory, with agents
     h1
       ' Agent-first.
       br
@@ -22,9 +22,10 @@ section.hero
       a.btn.primary href="#install" Install with an agent
       a.btn href="learn.html" Learn ris
   .tape-strip aria-hidden="true"
+    .tape-label.open tape do
     - 24.times do |i|
       span style="--i: #{i}"
-    .tape-label tape do … end
+    .tape-label.close end
 
 section.bench
   h2 How fast
