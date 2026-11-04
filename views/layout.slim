@@ -28,8 +28,13 @@ html lang="en"
           - target, _t, label = page
           a href=(target == "index.html" ? "./" : target) class=(target == file ? "on" : nil) = label
         a href=REPO GitHub
+        a href=DISCORD Discord
     main!= content
     footer
+      p
+        ' Questions or ideas? Join us on
+        a href=DISCORD Discord
+        | .
       p
         ' ris
         = VERSION

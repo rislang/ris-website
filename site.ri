@@ -12,6 +12,7 @@ import highlight::{highlight}
 
 VERSION = "0.1.0"
 REPO    = "https://github.com/rislang/ris"
+DISCORD = "https://discord.gg/QutSfzhX"
 BENCH   = "https://github.com/rislang/ris-bench"
 SLIM    = "https://github.com/domify/slim"
 
