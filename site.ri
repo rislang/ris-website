@@ -17,22 +17,43 @@ SLIM    = "https://github.com/domify/slim"
 
 # Where ris takes its ideas from: language, then what it brings.
 INFLUENCES = [
-  {"Ruby", "Code that reads like prose: blocks, each, map, do … end."},
-  {"Crystal", "Static types, nil-safety, native code through LLVM."},
-  {"iyi", "Fast modular rebuilds; check, fix, lsp and mcp for agents."},
-  {"Rust", "pub, impl, closed classes, errors as return values."},
-  {"Go", "Imports by URL, one fmt, fibers and channels."},
-  {"Goose", "Tape memory: bump-allocated, freed at once, with no GC."},
+  ["Ruby", "Code that reads like prose: blocks, each, map, do … end."],
+  ["Crystal", "Static types, nil-safety, native code through LLVM."],
+  ["iyi", "Fast modular rebuilds; check, fix, lsp and mcp for agents."],
+  ["Rust", "pub, impl, closed classes, errors as return values."],
+  ["Go", "Imports by URL, one fmt, fibers in task groups."],
+  ["Goose", "Stack memory: bump-allocated, freed at scope exit, with no GC."],
+]
+
+# Hero checklist: the value, then why it helps.
+HERO_VALUES = [
+  ["Agent-first", "Docs and tools written for the agent that writes your code."],
+  ["Compiler-guided", "Errors say how to fix them, so the agent fixes itself."],
+  ["Ruby-readable", "Humans review code that reads like Ruby."],
+  ["No GC, no general heap", "No pauses, and memory use you can predict."],
+  ["Nothing moves", "References stay valid while a collection grows."],
+  ["Safe references, no annotations", "No dangling pointers, and no lifetimes to write."],
+  ["Tasks share nothing", "No data races: tasks pass copies, not shared state."],
+]
+
+# What ris takes from Goose (SPEC.md in ris).
+GOOSE_RULES = [
+  ["No GC", "Static data, scoped tapes and typed pools. Scope exit is the free; no general heap."],
+  ["Nothing moves", "Growth commits reserved address space, so views stay valid when a collection grows."],
+  ["Safe references", "The compiler tracks every root through calls and branches. No lifetime annotations."],
+  ["Built in place", "Results are built on their destination owner, not copied there afterwards."],
+  ["Tasks share nothing", "RisBoard: typed queues that copy flat messages between tasks. No shared mutable state."],
+  ["Checked byte images", "Load data straight from bytes; lengths, tags and links are checked before use."],
 ]
 
 # How ris keeps an agent on track: what, then how.
 AGENT_LOOP = [
-  {"LEARN.md", "Written for agents: what to read, in which order, and the rules that differ from Ruby."},
-  {"ris mcp", "The compiler's verbs as MCP tools: check, fix, context and test. Nothing to configure."},
-  {"ris check", "Type-check only, fast. Errors are the exit code; -f json makes them data."},
-  {"ris fix", "Applies the compiler's did-you-mean edits until the code is clean."},
-  {"Static types", "Nil-safety and closed classes: a wrong guess fails at compile time, not in production."},
-  {"Safe by rule", "No pointers outside FFI, and no tape value outliving its tape. The compiler refuses both."},
+  ["LEARN.md", "Written for agents: what to read, in which order, and the rules that differ from Ruby."],
+  ["ris mcp", "The compiler's verbs as MCP tools: check, fix, context and test. Nothing to configure."],
+  ["ris check", "Type-check only, fast. Errors are the exit code; -f json makes them data."],
+  ["ris fix", "Applies the compiler's did-you-mean edits until the code is clean."],
+  ["Static types", "Nil-safety and closed classes: a wrong guess fails at compile time, not in production."],
+  ["Safe by rule", "No pointers outside FFI, and no tape value outliving its tape. The compiler refuses both."],
 ]
 
 # respond.ri, 1.6M DTOs, release, median of 9 (ris-bench).
@@ -59,42 +80,42 @@ TAPE_BENCH = [
   ["graph_csr", "0.64 s, 109 MB", "1.06 s, 108 MB", "1.06 s, 174 MB"],
 ]
 
-# Goose and ris, the main rows of TAPE_DESIGN.md: Goose, ris tape, why.
+# Goose and ris, after SPEC.md in ris: Goose, ris, why.
 GOOSE_RIS = [
-  {"No heap, no GC", "Tape beside iyi's GC", "Long-lived data stays on the GC"},
-  {"Scope end frees", "Def, loop, block keeping nothing", "Proven; not past next"},
-  {"No annotations", "Block lifetimes, @[TapeToHeap]", "The GC holds the rest"},
-  {"No escaping closures", "For tape values only", "Procs are heap values"},
-  {"Shared-nothing threads", "No tape value on a channel", "Send bytes on the heap"},
-  {"No growth across recursion", "No such limit", "Regions, not one stack"},
+  ["No heap, no GC", "Same: static data, tapes and typed pools", "Pools hold data that outlives a scope"],
+  ["Scope end frees", "Same, on every exit, panic included", "Defers run first, then regions go"],
+  ["No annotations", "Same: roots tracked through calls", "copy_to keeps data on a longer owner"],
+  ["Threads share nothing", "Fiber tasks, RisBoard typed queues", "Tasks run in groups, never detached"],
+  ["Flat messages", "Copyable: String, Array and RisTree included", "The board packs live data, not pointers"],
+  ["No growth across recursion", "Same", "Pass scratch into the cycle"],
 ]
 
 # The site's pages: file, title, nav label.
 PAGES = [
-  {"index.html", "ris: Ruby on tape memory, without the GC", "Home"},
-  {"packs.html", "Packs: ris packages", "Packs"},
-  {"learn.html", "Learn ris", "Learn"},
+  ["index.html", "ris: Ruby on tape memory, without the GC", "Home"],
+  ["packs.html", "Packs: ris packages", "Packs"],
+  ["learn.html", "Learn ris", "Learn"],
 ]
 
 def code(name : String) : String
   highlight(File.read(File.join(__DIR__, "code", name)))
 end
 
-def layout(file : String, title : String, content : Str) : Str
+def layout(file : String, title : String, content : String) : String
   Slim.render("views/layout.slim", content.bytesize + 4096)
 end
 
-def home : Str
+def home : String
   install = File.read(File.join(__DIR__, "code", "install.txt"))
   Slim.render("views/index.slim", 32768)
 end
 
-def packs : Str
+def packs : String
   packs_mod = "module example.com/me/app\n\nrequire github.com/domify/slim v0.3.0\n"
   Slim.render("views/packs.slim", 16384)
 end
 
-def learn : Str
+def learn : String
   agent_prompt = File.read(File.join(__DIR__, "code", "agent-prompt.txt"))
   Slim.render("views/learn.slim", 131072)
 end
@@ -110,7 +131,7 @@ tape do
               when "packs.html" then packs
               else                   learn
               end
-    File.write(File.join(dest, file), layout(file, title, content).to_heap)
+    File.write(File.join(dest, file), layout(file, title, content))
     puts "wrote " + file
   end
 end

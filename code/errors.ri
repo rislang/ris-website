@@ -1,3 +1,4 @@
+@[OnTape]
 pub struct ParseError
   getter message : String
   def initialize(@message : String)

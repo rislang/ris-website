@@ -1,23 +1,29 @@
 section.hero
   .hero-text
-    p.eyebrow ris aka <b>R</b>ubyist <b>i</b>n <b>s</b>tack memory, with agents
+    p.eyebrow ris, a programming language =
     h1
-      ' Agent-first.
+      span <b class="initial">r</b>ubyist <b class="initial">i</b>n
       br
-      em Compiler-guided.
-      br
-      ' GC-free on tape.
-      br
-      ' Ruby-readable.
+      span <b class="initial">s</b>tack memory,
+    .agent-license
+      em with agents ;-)
+    ul.hero-values
+      - HERO_VALUES.each do |entry|
+        - name, why = entry
+        li
+          span
+            b= name
+            small= why
     p.lead
-      ' ris is designed for agent-first development: an agent writes the code,
+      ' ris is a compiled programming language for agent-first development:
+      ' an agent writes the code,
       ' the compiler guides it until the code is fast and safe, and the code
-      ' stays readable for the humans who review it.
+      ' stays readable when a human opens it.
     p.lead
-      ' A Ruby-like language whose hot paths run on
-      strong tape memory
-      ' : bump-allocated, freed at once when the block ends, with no GC.
-      ' Other objects use iyi's GC. Static types, native code through LLVM.
+      ' Memory follows Goose: data lives on a
+      strong tape
+      ' , bump-allocated and freed at once when its scope ends, or in typed
+      ' pools. No GC and no general heap. Static types, native code through LLVM.
     .cta
       a.btn.primary href="#install" Install with an agent
       a.btn href="learn.html" Learn ris
@@ -101,6 +107,18 @@ section.prose-only
       '  applies the compiler's suggested edits until clean.
 
 section.influences
+  h2 Goose's rules, checked by the compiler
+  p.sub
+    ' ris follows Goose's memory model: one stack-like tape per task, freed
+    ' at scope exit. What ris takes from it:
+  .grid
+    - GOOSE_RULES.each do |entry|
+      - name, idea = entry
+      .card
+        h3= name
+        p= idea
+
+section.influences
   h2 Six languages, one idea each
   .grid
     - INFLUENCES.each do |entry|
@@ -118,10 +136,10 @@ section.prose-only
       '  all work on it. Nothing is copied: the request's fields are views
       ' into its bytes, and the whole tape goes at once when the block ends.
     p
-      ' Other objects use iyi's GC. The compiler refuses a tape value that
+      ' The compiler refuses a tape value that
       ' would outlive its tape; 
-      code text.to_heap
-      '  copies what must.
+      code text.copy_to(owner)
+      '  copies what must live longer.
     a.more href="learn.html#why" How tape memory works →
 
 section.prose-only
@@ -139,14 +157,14 @@ section#install.install
   h2 Install: paste this to an agent
   p.sub
     ' Claude Code, Codex, or any agent on your machine. It reads
-    a> href="#{REPO}/blob/master/LEARN.md" LEARN.md
+    a> href="#{REPO}/blob/main/LEARN.md" LEARN.md
     '  first, installs a prebuilt ris, registers
     code ris mcp
     '  and writes your first program.
   .paste
     button.copy type="button" data-copy="install" Copy
     pre#install-text= install
-  p.note Linux and macOS. Windows: WSL2 for now. Building from source needs Crystal and LLVM 23.
+  p.note Linux x86_64 and aarch64, macOS arm64. Windows: WSL2 for now. Building from source needs Crystal and LLVM 23.
 
 javascript:
   document.querySelectorAll('[data-copy]').forEach(function (b) {

@@ -1,21 +1,25 @@
 # A web server where each request gets its own tape.
 #   ris run serve.ri, then open http://localhost:3000/hello/ada
-import std/socket::{IyiSocket}
-import std/http::{Server}
+import std/http::{Server, Incoming, Outgoing}
 
-listener = IyiSocket.listen(3000)
+struct Hello
+  def initialize(config : Int32)
+  end
 
-# The request is read onto a tape. Its path, the parts of the path and
-# the response body all live there and are freed together after sending.
-Server.answer(listener) do |req, res|
-  parts = req.path.split('/')        # "/hello/ada" -> "", "hello", "ada"
-  if parts.size == 3 && parts[1] == "hello"
-    res.header("Content-Type", "text/html; charset=utf-8")
-    res.body << "<h1>Hello, "
-    res.body.append_html_escaped(parts[2])
-    res.body << "!</h1>\n"
-  else
-    res.status = 404
-    res.body << "Not Found\n"
+  # The request is read onto a tape. Its path, the parts of the path and
+  # the response body all live there and are freed together after sending.
+  def call(req : Incoming, res : Outgoing) : Nil
+    parts = req.path.split('/')        # "/hello/ada" -> "", "hello", "ada"
+    if parts.size == 3 && parts[1] == "hello"
+      res.header("Content-Type", "text/html; charset=utf-8")
+      res.body << "<h1>Hello, "
+      res.body.append_html_escaped(parts[2])
+      res.body << "!</h1>\n"
+    else
+      res.status = 404
+      res.body << "Not Found\n"
+    end
   end
 end
+
+Server.answer("127.0.0.1", 3000, 0, Hello)

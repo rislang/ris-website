@@ -1,23 +1,49 @@
 # Local preview: ris run site.ri && ris run serve.ri
-# Optional port: ris run serve.ri -- 8001
+# Optional port: ris run serve.ri -- 3001
 module serve
 
 import std/file::{File}
-import std/socket::{IyiSocket}
-import std/http::{Server}
-import std/fileserver::{FileServer}
+import std/http::{Server, Incoming, Outgoing}
+
+def content_type(path : String) : String
+  return "text/html; charset=utf-8" if path.ends_with?(".html")
+  return "text/css; charset=utf-8" if path.ends_with?(".css")
+  return "text/javascript; charset=utf-8" if path.ends_with?(".js")
+  return "image/svg+xml" if path.ends_with?(".svg")
+  "application/octet-stream"
+end
+
+# std/fileserver does not compile on ris yet, so a preview serves the
+# built files itself. It listens on loopback and refuses `..`.
+@[OnTape]
+struct Preview
+  @root : String
+
+  def initialize(@root : String)
+  end
+
+  def call(req : Incoming, res : Outgoing) : Nil
+    path = req.path == "/" ? "/index.html" : req.path
+    file = "#{@root}#{path}"
+    if path.includes?("..") || !File.file?(file)
+      res.status = 404
+      res.body << "Not Found\n"
+    else
+      res.header("Content-Type", content_type(path))
+      res.body << File.read(file)
+    end
+    nil
+  end
+end
 
 root = File.join(__DIR__, "_site")
 unless File.exists?(File.join(root, "index.html"))
   raise "Build the site first: ris run site.ri"
 end
 
-port = Program.args.empty? ? 8000 : Program.args[0].to_i
-listener = IyiSocket.listen("127.0.0.1", port)
-puts "Preview: http://localhost:#{listener.local_port}/"
-puts "Learn:   http://localhost:#{listener.local_port}/learn.html"
+port = Program.args.empty? ? 3000 : Program.args[0].to_i
+puts "Preview: http://localhost:#{port}/"
+puts "Learn:   http://localhost:#{port}/learn.html"
 puts "Press Ctrl+C to stop. Rebuild with ris run site.ri, then refresh."
 
-Server.serve(listener) do |request|
-  FileServer.serve(root, request)
-end
+Server.answer("127.0.0.1", port, root, Preview)

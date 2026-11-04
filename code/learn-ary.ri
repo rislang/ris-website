@@ -1,14 +1,12 @@
-# Ary(T) is an array on the tape. Add up a shopping basket from a CSV
-# line and find its cheapest item; no heap array is made.
+# Array(T) lives on the tape. Add up a shopping basket from a CSV line
+# and find its cheapest item.
 BASKET = "450,1200,99,600"
 
-tape do
-  prices = Ary(Int32).new(8)
-  BASKET.as_tape.split(',').each do |field|
-    cents = field.to_i?
-    prices << cents if cents
-  end
-  puts prices.sum              # 2349
-  puts prices.sorted[0]        # 99
-  puts prices.select { |c| c >= 500 }.size # 2
+prices = Array(Int32).new(8)
+BASKET.split(',').each do |field|
+  cents = field.to_i?
+  prices << cents if cents
 end
+puts prices.sum              # 2349
+puts prices.sort[0]          # 99
+puts prices.select { |c| c >= 500 }.size # 2

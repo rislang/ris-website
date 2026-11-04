@@ -2,6 +2,6 @@
 puts "Hello, ris!"
 
 # Plain Ruby-style code works as you expect. These values live on the
-# GC heap, as in Ruby.
+# program's tape: there is no GC and no heap.
 names = ["Ada", "Grace"]
 names.each { |name| puts "Hi, #{name}" }

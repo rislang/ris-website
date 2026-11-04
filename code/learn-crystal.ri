@@ -1,15 +1,21 @@
-# Crystal and iyi code runs as it is: classes, records, typed
-# methods and hashes. LEARN.md lists the few rules that differ.
-record Book, title : String, pages : Int32
+# Classes, typed methods and blocks read as in Crystal. A struct holding
+# text says so with @[OnTape]. LEARN.md lists the rules that differ.
+@[OnTape]
+struct Book
+  getter title : String
+  getter pages : Int32
+
+  def initialize(@title, @pages)
+  end
+end
 
 class Shelf
   def initialize
     @books = [] of Book
   end
 
-  def add(book : Book) : self
+  def add(book : Book) : Nil
     @books << book
-    self
   end
 
   def total_pages : Int32
@@ -17,5 +23,7 @@ class Shelf
   end
 end
 
-shelf = Shelf.new.add(Book.new("Dune", 412)).add(Book.new("Emma", 474))
+shelf = Shelf.new
+shelf.add(Book.new("Dune", 412))
+shelf.add(Book.new("Emma", 474))
 puts shelf.total_pages # 886

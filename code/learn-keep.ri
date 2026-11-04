@@ -1,14 +1,11 @@
-# Do the work on a tape and keep only the answer. Everything on the
-# tape is freed when the block ends, so copy out what you need first.
-def longest_word(text : String) : String
-  tape do
-    best = "".as_tape
-    text.as_tape.split(' ').each do |word|
-      best = word if word.bytesize > best.bytesize
-    end
-    return best.to_heap # a heap copy, safe after the tape is freed
+# Do the work in a scope and keep only the answer: everything the scope
+# made is freed when it ends, so copy out what you need first.
+kept = ""
+tape do
+  best = ""
+  "tape memory is very fast".split(' ').each do |word|
+    best = word if word.bytesize > best.bytesize
   end
-  ""
+  kept = best.copy_to(Program.tape) # lives as long as the program
 end
-
-puts longest_word("tape memory is very fast") # memory
+puts kept                           # memory

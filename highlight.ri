@@ -6,7 +6,7 @@ module highlight
 import std/text
 
 KEYWORDS = %w(module import pub def end do if elsif else unless case in when
-  then while return next break struct class impl getter yield tape local_tape
+  then while return next break struct class impl getter yield tape
   self nil true false of is_a? it)
 
 def escape(c : Char) : String

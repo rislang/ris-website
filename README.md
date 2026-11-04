@@ -13,8 +13,8 @@ Preview locally with ris's HTTP and file server:
 
 ```sh
 ris run site.ri
-ris run serve.ri         # http://localhost:8000/learn.html
-ris run serve.ri -- 8001 # optional alternative port
+ris run serve.ri         # http://localhost:3000/
+ris run serve.ri -- 3001 # optional alternative port
 ```
 
 The server listens on loopback only. After editing, rebuild with
@@ -23,9 +23,9 @@ The server listens on loopback only. After editing, rebuild with
 | File | What |
 |---|---|
 | `site.ri` | The generator: data, pages, the build |
-| `serve.ri` | Local preview using `std/http` and `std/fileserver` |
+| `serve.ri` | Local preview using `std/http` |
 | `highlight.ri` | A tiny lexer colouring the code samples |
-| `views/` | Slim templates: layout, index, learn, tape |
+| `views/` | Slim templates: layout, index, packs, learn |
 | `code/` | Code samples shown on the pages |
 | `assets/` | CSS, favicon, the tape/heap animation |
 

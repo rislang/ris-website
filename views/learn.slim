@@ -4,7 +4,7 @@ article.doc
   p.lead
     ' ris combines Ruby-style syntax, static types and tape memory for short-lived data. This guide covers its tape syntax, APIs and lifetime rules, with runnable examples.
   p
-    ' ris source files use .ri and the ris command. Ordinary String, Array, Hash and class instances remain GC-managed. A tape is for data with one bounded lifetime; opening one does not redirect ordinary allocations.
+    ' ris source files use .ri and the ris command. ris has no GC and no general heap: data lives in static storage, on tapes or in typed pools.
 
   h2 Teach your agent ris first
   p The ris repository has LEARN.md, written for agents: what to read, in which order, and the rules that differ from Ruby and Crystal. Point your agent at it.
@@ -16,9 +16,9 @@ article.doc
     a href="#hello" Hello, ris
     a href="#crystal" Crystal and iyi code
     a href="#why" Why tape is fast
-    a href="#str" Str: text
-    a href="#ary" Ary: arrays
-    a href="#tre" Tre: trees
+    a href="#str" String: text
+    a href="#ary" Array: arrays
+    a href="#tre" RisTree: trees
     a href="#render" Render HTML
     a href="#serve" Serve a page
     a href="#model" How a tape lives
@@ -26,7 +26,7 @@ article.doc
     a href="#reference" Going further
 
   h2 id="hello" Hello, ris
-  p A ris program is a .ri file. Ordinary code reads like Ruby, and its values live on the GC heap as usual. You only reach for a tape where it pays.
+  p A ris program is a .ri file. Code reads like Ruby, and its data lives on the fiber's tape: every def, loop round and block frees what it made when it ends.
   pre.code
     code!= code("learn-hello.ri")
 
@@ -36,7 +36,7 @@ article.doc
     a href="https://github.com/iyilang/iyi" iyi
     ' , a fork of
     a href="https://crystal-lang.org" Crystal
-    ' , so ordinary Crystal and iyi code runs too: classes, records, typed methods, blocks and unions. A few rules differ, for example files are modules imported with import, and errors are union values instead of exceptions. LEARN.md in the ris repository lists them. Tape, in the next sections, is not part of Crystal or iyi; it is what ris adds.
+    ' , so Crystal and iyi code reads the same: classes, typed methods, blocks and unions. A few rules differ, for example files are modules imported with import, errors are union values instead of exceptions, and all data lives on the tape. LEARN.md in the ris repository lists them. Tape, in the next sections, is what ris adds.
   pre.code
     code!= code("learn-crystal.ri")
 
@@ -101,72 +101,61 @@ article.doc
         .w= why
 
 
-  h2 Tape types: Str, Ary and Tre
-  p Data on a tape uses a small, closed set of types, each named with three letters of its heap type: Str for String, Ary for Array and Tre for a tree. They work like their heap types but live on the tape and are freed with it.
+  h2 The data types: String, Array and RisTree
+  p There is no heap type. String, Array, Hash and RisTree all live on the tape and are freed with their scope.
 
-  h3 id="str" Str: text
-  p as_tape lets you look at a String through a tape. split, each_line and slices give you views into the same bytes, so reading a log, a CSV or a request costs no copies. Str.new copies text onto the tape, and Str::Scanner reads it piece by piece.
+  h3 id="str" String: text
+  p A String is a read-only view of bytes. split, each_line and slices give you views into the same bytes, so reading a log, a CSV or a request costs no copies. String::Scanner reads text piece by piece, and << on a local grows it in place.
   pre.code
     code!= code("learn-parse.ri")
 
-  h3 id="ary" Ary: arrays
-  p Ary(T) holds numbers, Str values or @[OnTape] records, with map, select, sorted and sum. Give it a size up front and it never grows.
+  h3 id="ary" Array: arrays
+  p Array(T) holds numbers, Strings or @[OnTape] structs, with map, select, sort and sum. It grows in its own reservation and never moves, so views stay valid.
   pre.code
     code!= code("learn-ary.ri")
 
-  h3 id="tre" Tre: trees
-  p Tre(T) is a tree written in order with open, leaf and close, the layout fast JSON parsers use. It fits threads, menus, parsed documents: anything nested.
+  h3 id="tre" RisTree: trees
+  p RisTree(T) is a tree written in order with open, leaf and close, the layout fast JSON parsers use. It fits threads, menus, parsed documents: anything nested.
   pre.code
     code!= code("learn-tre.ri")
 
   h2 id="render" Render HTML
-  p Str.build gives you a writer. Write text, numbers and escaped HTML into it, and the page is built in one place on the tape instead of out of many small strings.
+  p String::Builder is a writer. Write text, numbers and escaped HTML into it, and the page is built in one place on the tape instead of out of many small strings.
   pre.code
     code!= code("learn-render.ri")
 
   h2 id="serve" Serve a page
-  p Server.answer gives every request its own tape. The request, its path and the response you write all live there and are freed together once the response is sent: one step, nothing left for the GC.
+  p Server.answer gives every request its own tape, and calls your handler's call with the request and the response. They live there and are freed together once the response is sent: one step, nothing for a GC to do.
   pre.code
     code!= code("learn-serve.ri")
 
   h2 id="model" How a tape lives
   ul
     li
-      code tape do … end
-      '  opens the running fiber's tape: bump allocation over mappings,
-      ' chained when full, never moved.
+      ' Main and every fiber have an implicit tape: bump allocation in reserved
+      ' address space, never moved.
     li
-      ' Nested blocks share the active tape. Its owning block releases it, on
+      ' Every def, loop round and block frees its scratch when it ends, on
       ' normal and early exits, including panic.
     li
-      code local_tape do … end
-      '  owns a separate tape, for temporaries to free before the outer block
-      ' ends.
+      code tape do … end
+      '  marks a scope by hand; nested blocks share the same tape.
     li
       ' Tapes follow fibers across switches; a spawned fiber has its own.
-    li
-      ' Used tape words are scanned as roots, so a tape value can hold a
-      ' reference to an ordinary heap object.
 
 
-  h3 The rule: no tape value survives its block
+  h3 The rule: no value outlives its scope
   p
-    ' The compiler checks it. A tape value may be a local, an argument, a
-    ' result, an
-    code @[OnTape]
-    '  field or a
-    code Ary
-    '  element. It may not be a class field, sit in an
-    code Array(Str)
-    ' , be captured by a proc or cross a channel.
+    ' The compiler checks it. Keeping a value past its scope is a compile error
+    ' that names the safe form. A task shares nothing: it takes a checked copy.
   p
-    ' To keep a value, copy it by name while its source is alive:
-    code to_heap
-    | . Better still, write tape text straight to a file or socket.
+    ' To keep a value, copy it to a longer-lived owner while its source is alive:
+    code copy_to(owner)
+    | . Better still, write text straight to a file or socket.
 
 
   h2 id="keep" Keep what you need
-  p A tape value cannot outlive its tape; the compiler checks this. When a result has to live on, copy it to the heap with to_heap before the tape ends.
+  p A tape value cannot outlive its tape; the compiler checks this. When a result has to live on, copy it with copy_to to an owner that lives longer, such as Program.tape, before the tape ends.
   pre.code
     code!= code("learn-keep.ri")
 
@@ -174,19 +163,21 @@ article.doc
   p These examples cover everyday use. Typed records, scanners, binary fields, flat records and links are documented in the ris repository, each with a runnable example.
   ul
     li
-      a href="#{REPO}/blob/master/doc/TAPE_API.md" Tape API, with examples
+      a href="#{REPO}/blob/main/doc/TAPE_API.md" Tape API, with examples
     li
-      a href="#{REPO}/blob/master/TAPE_DESIGN.md" Tape design and lifetime rules
+      a href="#{REPO}/blob/main/SPEC.md" The ris specification (SPEC)
     li
-      a href="#{REPO}/tree/master/samples/ris" Sample programs
+      a href="#{REPO}/blob/main/doc/MESSAGES.md" Messages between tasks: RisBoard
+    li
+      a href="#{REPO}/tree/main/samples/ris" Sample programs
   h2 The language behind ris
   p
     ' ris is built on iyi, a fork of Crystal. For the underlying language—modules, types, methods, blocks, traits and errors—
     a> href="https://github.com/iyilang/iyi#more-of-the-language" learn the iyi language
     ' or read the
-    a href="https://github.com/iyilang/iyi/blob/master/SPEC.md" iyi language specification
+    a href="https://github.com/iyilang/iyi/blob/main/SPEC.md" iyi language specification
     | .
 
   p.next
     a.btn.primary href="./#install" Install ris
-    a.btn href="#{REPO}/blob/master/TAPE_DESIGN.md" Read TAPE_DESIGN.md
+    a.btn href="#{REPO}/blob/main/SPEC.md" Read SPEC.md
