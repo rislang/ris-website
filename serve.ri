@@ -4,17 +4,10 @@ module serve
 
 import std/file::{File}
 import std/http::{Server, Incoming, Outgoing}
+import std/fileserver::{FileServer}
 
-def content_type(path : String) : String
-  return "text/html; charset=utf-8" if path.ends_with?(".html")
-  return "text/css; charset=utf-8" if path.ends_with?(".css")
-  return "text/javascript; charset=utf-8" if path.ends_with?(".js")
-  return "image/svg+xml" if path.ends_with?(".svg")
-  "application/octet-stream"
-end
-
-# std/fileserver does not compile on ris yet, so a preview serves the
-# built files itself. It listens on loopback and refuses `..`.
+# A preview serves the built files with std/fileserver: types, caching,
+# ranges, and nothing outside _site/. It listens on loopback.
 @[OnTape]
 struct Preview
   @root : String
@@ -23,16 +16,7 @@ struct Preview
   end
 
   def call(req : Incoming, res : Outgoing) : Nil
-    path = req.path == "/" ? "/index.html" : req.path
-    file = "#{@root}#{path}"
-    if path.includes?("..") || !File.file?(file)
-      res.status = 404
-      res.body << "Not Found\n"
-    else
-      res.header("Content-Type", content_type(path))
-      res.body << File.read(file)
-    end
-    nil
+    FileServer.serve(@root, req, res)
   end
 end
 
