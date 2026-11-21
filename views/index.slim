@@ -101,10 +101,10 @@ section.prose-only
       ' A ris error names the rule, the safe way to write it, and where the
       ' rule is explained. An agent reads it, fixes the code, and checks again.
     p
-      code ris check -f json
+      code ris check --json
       '  gives the same verdict as data;
-      code ris fix
-      '  applies the compiler's suggested edits until clean.
+      code ris check types --fix
+      '  applies the compiler's suggested edits.
 
 section.influences
   h2 Goose's rules, checked by the compiler
@@ -164,7 +164,7 @@ section#install.install
   .paste
     button.copy type="button" data-copy="install" Copy
     pre#install-text= install
-  p.note Linux x86_64 and aarch64, macOS arm64. Windows: WSL2 for now. Building from source needs Crystal and LLVM 23.
+  p.note Linux x86_64 and aarch64 (glibc 2.36+, Raspberry Pi OS Bookworm too), macOS arm64. Windows: WSL2 for now. Building from source needs Crystal and LLVM 23.
 
 javascript:
   document.querySelectorAll('[data-copy]').forEach(function (b) {

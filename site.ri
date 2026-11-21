@@ -10,7 +10,7 @@ import std/file::{File}
 import github.com/domify/slim::{Slim}
 import highlight::{highlight}
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 REPO    = "https://github.com/rislang/ris"
 DISCORD = "https://discord.gg/QutSfzhX"
 BENCH   = "https://github.com/rislang/ris-bench"
@@ -20,7 +20,7 @@ SLIM    = "https://github.com/domify/slim"
 INFLUENCES = [
   ["Ruby", "Code that reads like prose: blocks, each, map, do … end."],
   ["Crystal", "Static types, nil-safety, native code through LLVM."],
-  ["iyi", "Fast modular rebuilds; check, fix, lsp and mcp for agents."],
+  ["iyi", "Fast modular rebuilds; check, lsp and mcp for agents."],
   ["Rust", "pub, impl, closed classes, errors as return values."],
   ["Go", "Imports by URL, one fmt, fibers in task groups."],
   ["Goose", "Stack memory: bump-allocated, freed at scope exit, with no GC."],
@@ -50,16 +50,16 @@ GOOSE_RULES = [
 # How ris keeps an agent on track: what, then how.
 AGENT_LOOP = [
   ["LEARN.md", "Written for agents: what to read, in which order, and the rules that differ from Ruby."],
-  ["ris mcp", "The compiler's verbs as MCP tools: check, fix, context and test. Nothing to configure."],
-  ["ris check", "Type-check only, fast. Errors are the exit code; -f json makes them data."],
-  ["ris fix", "Applies the compiler's did-you-mean edits until the code is clean."],
+  ["ris mcp", "The compiler's verbs as MCP tools: check, context and test. Nothing to configure."],
+  ["ris check", "One verb says whether the work is done: format, deps, types, unused, test. Exit 0 means done."],
+  ["ris check --fix", "Fixes format and deps first; ris check types --fix applies the compiler's suggested edits."],
   ["Static types", "Nil-safety and closed classes: a wrong guess fails at compile time, not in production."],
   ["Safe by rule", "No pointers outside FFI, and no tape value outliving its tape. The compiler refuses both."],
 ]
 
 # respond.ri, 1.6M DTOs, release, median of 9 (ris-bench).
 RESPOND_HEAD = ["", "ris", "Goose", "C++", "Rust", "Go", "Ruby²"]
-RESPOND = [
+RESPOND      = [
   ["Time", "0.67 s", "0.67 s", "0.97 s", "1.18 s", "1.67 s", "118 s"],
   ["Memory", "1.7 MB", "2.0 MB", "4.1 MB", "2.3 MB", "8.7 MB", "15 MB"],
   ["Heap allocated", "0", "0", "1.7 GB", "1.6 GB", "1.7 GB", "2.2G objects"],
