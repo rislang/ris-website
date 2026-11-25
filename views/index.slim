@@ -164,7 +164,7 @@ section#install.install
   .paste
     button.copy type="button" data-copy="install" Copy
     pre#install-text= install
-  p.note Linux x86_64 and aarch64 (glibc 2.36+, Raspberry Pi OS Bookworm too), macOS arm64. Windows: WSL2 for now. Building from source needs Crystal and LLVM 23.
+  p.note Linux x86_64 and aarch64 (glibc 2.36+, Raspberry Pi OS 64-bit), macOS arm64. Windows: WSL2 for now. The installer is one curl line, no Crystal or LLVM needed.
 
 javascript:
   document.querySelectorAll('[data-copy]').forEach(function (b) {
