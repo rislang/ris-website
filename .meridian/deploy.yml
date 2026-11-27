@@ -1,0 +1,24 @@
+# rislang.com: the static _site/ served by an app-local Caddy behind Meridian's shared Caddy
+# on con. Build the image from a fresh _site/ with a tag of its own (rollback needs the old
+# one to stay), then deploy; see deploy/README.md.
+service: rislang
+image: localhost/rislang-site:2b161df
+
+servers:
+  web:
+    hosts:
+      - con
+    proxy:
+      host: rislang.com
+      ssl: true
+      app_port: 8080
+      redirect_hosts:
+        - www.rislang.com
+      healthcheck:
+        path: /health
+
+ssh:
+  user: deploy
+
+transfer:
+  mode: stream

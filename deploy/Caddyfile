@@ -1,0 +1,6 @@
+:8080 {
+	root * /srv
+	respond /health 200
+	encode zstd gzip
+	file_server
+}

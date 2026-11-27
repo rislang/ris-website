@@ -1,0 +1,10 @@
+#!/bin/sh
+# Builds _site/ and the image to deploy, tagged with the commit so every release has a tag
+# of its own, and points image: in .meridian/deploy.yml at it.
+set -eu
+cd "$(dirname "$0")/.."
+ris run site.ri
+tag="localhost/rislang-site:$(git rev-parse --short HEAD)$(git diff --quiet || echo -dirty)"
+podman build -f deploy/Containerfile -t "$tag" .
+sed -i "s|^image: .*|image: $tag|" .meridian/deploy.yml
+echo "$tag"

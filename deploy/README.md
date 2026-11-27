@@ -1,0 +1,14 @@
+# Deploying rislang.com
+
+The site runs on `con` (Contabo, `deploy` user) as a Meridian service: the static `_site/`
+in a small Caddy image, behind Meridian's shared Caddy, which holds the TLS certificate.
+
+```sh
+deploy/build        # ris run site.ri, podman build, sets image: in .meridian/deploy.yml
+mer check
+mer deploy
+```
+
+First time on a host: `mer server bootstrap con` (as the admin user), then `mer setup`.
+`ssl: true` needs rislang.com and www.rislang.com pointing at con (169.58.55.36) first,
+or Caddy cannot get a certificate.
