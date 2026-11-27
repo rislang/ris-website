@@ -12,8 +12,6 @@ servers:
       host: rislang.com
       ssl: true
       app_port: 8080
-      redirect_hosts:
-        - www.rislang.com
       healthcheck:
         path: /health
 
