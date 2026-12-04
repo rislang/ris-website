@@ -4,8 +4,8 @@ LOG = "GET /index.html 200\nGET /missing 404\nPOST /login 200\n"
 
 ok = 0
 LOG.each_line do |line|
-  fields = line.split(' ')        # method, path, status
+  fields = line.split(' ') # method, path, status
   ok += 1 if fields[2] == "200"
-end                               # each round frees its scratch
+end # each round frees its scratch
 
 puts "#{ok} ok" # 2 ok

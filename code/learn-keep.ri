@@ -8,4 +8,4 @@ tape do
   end
   kept = best.copy_to(Program.tape) # lives as long as the program
 end
-puts kept                           # memory
+puts kept # memory

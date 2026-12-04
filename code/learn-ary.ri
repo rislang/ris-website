@@ -7,6 +7,6 @@ BASKET.split(',').each do |field|
   cents = field.to_i?
   prices << cents if cents
 end
-puts prices.sum              # 2349
-puts prices.sort[0]          # 99
+puts prices.sum                          # 2349
+puts prices.sort[0]                      # 99
 puts prices.select { |c| c >= 500 }.size # 2

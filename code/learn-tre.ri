@@ -1,9 +1,9 @@
 # RisTree(T) is a tree in one array, written in order: open a node, add its
 # children, close it. Here a comment thread, with likes on every comment.
 thread = RisTree(Int32).new
-post = thread.open(12)       # the post, 12 likes
-thread.leaf(3)               # a reply
-reply = thread.open(7)       # a reply with its own replies
+post = thread.open(12) # the post, 12 likes
+thread.leaf(3)         # a reply
+reply = thread.open(7) # a reply with its own replies
 thread.leaf(1)
 thread.leaf(2)
 thread.close(reply)
@@ -11,4 +11,4 @@ thread.close(post)
 
 likes = 0
 thread.each_child(post) { |c| likes += thread[c] }
-puts likes                   # 10: direct replies only
+puts likes # 10: direct replies only

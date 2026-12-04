@@ -10,12 +10,12 @@ import std/fileserver::{FileServer}
 # ranges, and nothing outside _site/. It listens on loopback.
 @[OnTape]
 struct Preview
-  @root : String
+  @root: String
 
-  def initialize(@root : String)
+  def initialize(@root: String)
   end
 
-  def call(req : Incoming, res : Outgoing) : Nil
+  def call(req: Incoming, res: Outgoing) -> Nil
     FileServer.serve(@root, req, res)
   end
 end

@@ -3,7 +3,7 @@ module site
 import std/file::{File}
 import github.com/domify/slim::{Slim}
 
-def page(title : String, content : String) : String
+def page(title: String, content: String) -> String
   Slim.render("views/layout.slim", 8192)
 end
 

@@ -1,6 +1,6 @@
-import std/http::{Server, ParsedHead, Field}  # supports tape memory
-import std/json::{JSON}                # supports tape memory
-import github.com/domify/slim::{Slim}  # supports tape memory
+import std/http::{Server, ParsedHead, Field} # supports tape memory
+import std/json::{JSON}                      # supports tape memory
+import github.com/domify/slim::{Slim}        # supports tape memory
 bytes = "GET /hello HTTP/1.1\r\nHost: localhost\r\n\r\n"
 fields = Array(Field).new(16)
 req = Server.parse_head(bytes, 0, true, fields) # fields view the bytes
@@ -8,6 +8,6 @@ if req.is_a?(ParsedHead)
   body = String.build do |writer| # JSON written on the tape
     writer.json { |json| json.object { json.field "path", req.target } }
   end
-  puts body                             # => {"path":"/hello"}
-  puts Slim.render("views/page.slim")   # h1= req.target => <h1>/hello</h1>
+  puts body                           # => {"path":"/hello"}
+  puts Slim.render("views/page.slim") # h1= req.target => <h1>/hello</h1>
 end

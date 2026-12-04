@@ -98,25 +98,25 @@ PAGES = [
   ["learn.html", "Learn ris", "Learn"],
 ]
 
-def code(name : String) : String
+def code(name: String) -> String
   highlight(File.read(File.join(__DIR__, "code", name)))
 end
 
-def layout(file : String, title : String, content : String) : String
+def layout(file: String, title: String, content: String) -> String
   Slim.render("views/layout.slim", content.bytesize + 4096)
 end
 
-def home : String
+def home -> String
   install = File.read(File.join(__DIR__, "code", "install.txt"))
   Slim.render("views/index.slim", 32768)
 end
 
-def packs : String
+def packs -> String
   packs_mod = "module example.com/me/app\n\nrequire github.com/domify/slim v0.3.0\n"
   Slim.render("views/packs.slim", 16384)
 end
 
-def learn : String
+def learn -> String
   agent_prompt = File.read(File.join(__DIR__, "code", "agent-prompt.txt"))
   Slim.render("views/learn.slim", 131072)
 end

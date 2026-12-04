@@ -6,10 +6,10 @@ module highlight
 import std/text
 
 KEYWORDS = %w(module import pub def end do if elsif else unless case in when
-  then while return next break struct class impl getter yield tape
+  then while return next break struct class extend with include expect getter yield tape
   self nil true false of is_a? it)
 
-def escape(c : Char) : String
+def escape(c: Char) -> String
   case c
   when '<' then "&lt;"
   when '>' then "&gt;"
@@ -19,17 +19,17 @@ def escape(c : Char) : String
   end
 end
 
-def word_char?(c : Char) : Bool
+def word_char?(c: Char) -> Bool
   c.ascii_alphanumeric? || c == '_' || c == '?' || c == '!'
 end
 
-def span(io : String::Builder, css : String, text : String) : Nil
+def span(io: String::Builder, css: String, text: String) -> Nil
   io << "<span class=\"" << css << "\">"
   text.each_char { |c| io << escape(c) }
   io << "</span>"
 end
 
-pub def highlight(source : String) : String
+pub def highlight(source: String) -> String
   chars = source.chars
   String.build do |io|
     i = 0

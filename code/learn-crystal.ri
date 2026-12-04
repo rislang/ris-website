@@ -2,8 +2,8 @@
 # text says so with @[OnTape]. LEARN.md lists the rules that differ.
 @[OnTape]
 struct Book
-  getter title : String
-  getter pages : Int32
+  getter title: String
+  getter pages: Int32
 
   def initialize(@title, @pages)
   end
@@ -14,11 +14,11 @@ class Shelf
     @books = [] of Book
   end
 
-  def add(book : Book) : Nil
+  def add(book: Book) -> Nil
     @books << book
   end
 
-  def total_pages : Int32
+  def total_pages -> Int32
     @books.sum(&.pages)
   end
 end

@@ -6,7 +6,7 @@ html = String::Builder.new(256)
 html << "<ul>\n"
 PRODUCTS.each do |product|
   html << "  <li>"
-  html.append_html_escaped(product[0])  # < and > become &lt; and &gt;
+  html.append_html_escaped(product[0]) # < and > become &lt; and &gt;
   html << ": " << product[1] << " cents</li>\n"
   nil
 end
