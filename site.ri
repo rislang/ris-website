@@ -13,7 +13,7 @@ import highlight::{highlight}
 # The latest ris release; deploy/build writes ris-version from GitHub.
 VERSION = File.read(File.join(__DIR__, "ris-version")).strip
 REPO    = "https://github.com/rislang/ris"
-DISCORD = "https://discord.gg/QutSfzhX"
+DISCORD = "https://discord.gg/4QdAFwVcsS"
 BENCH   = "https://github.com/rislang/ris-bench"
 SLIM    = "https://github.com/domify/slim"
 
