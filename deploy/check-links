@@ -1,0 +1,35 @@
+#!/bin/sh
+# Checks every link on the live pages: external and page links must answer
+# 200, and every #anchor must name an id on its page. Run after mer deploy.
+# Usage: deploy/check-links [https://rislang.com]
+set -eu
+base=${1:-https://rislang.com}
+t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+bad=0
+for p in index.html learn.html packs.html; do
+  curl -fsS -m 20 "$base/$p" > "$t/$p"
+done
+grep -oh 'href="[^"]*"\|src="[^"]*"' "$t"/*.html | sed 's/^[a-z]*="//;s/"$//' \
+  | sort -u > "$t/links"
+while read -r u; do
+  case $u in
+    https://fonts.googleapis.com) continue ;;  # preconnect, not a page
+    \#*) continue ;;
+    http*) f=${u%%#*} ;;
+    *) f=$base/${u%%#*} ;;
+  esac
+  c=$(curl -sS -o /dev/null -L -m 20 -w '%{http_code}' "$f" || true)
+  [ "$c" = 200 ] || { echo "$c $u"; bad=1; }
+done < "$t/links"
+for p in index.html learn.html packs.html; do
+  for id in $(grep -o 'href="#[^"]*"' "$t/$p" | sed 's/href="#//;s/"//' | sort -u)
+  do
+    grep -q "id=\"$id\"" "$t/$p" || { echo "no #$id in $p"; bad=1; }
+  done
+done
+for h in $(grep -oh 'href="[a-z]*\.html#[^"]*"' "$t"/*.html | sort -u); do
+  h=${h#href=\"}; h=${h%\"}
+  grep -q "id=\"${h#*#}\"" "$t/${h%%#*}" || { echo "no anchor: $h"; bad=1; }
+done
+[ $bad = 0 ] && echo "links ok"
+exit $bad
