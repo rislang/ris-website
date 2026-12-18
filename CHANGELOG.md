@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-18 · 1.3@1e3aa28b
+
+* site.ri asks GitHub itself at build time; deploy/build no longer
+  runs curl.
+
 ## 2026-12-18 · 1.3@a62b2e2e
 
 * The ris version comes from `ris-version`, which deploy/build sets

@@ -3,13 +3,7 @@
 # of its own, and points image: in .meridian/deploy.yml at it.
 set -eu
 cd "$(dirname "$0")/.."
-# The latest ris release from GitHub; keep the committed one if it is unreachable.
-v=$(curl -fsS -m 15 https://api.github.com/repos/rislang/ris/releases/latest \
-  | sed -n 's/.*"tag_name": *"ris-v\([^"]*\)".*/\1/p') || true
-if [ -n "$v" ] && [ "$v" != "$(cat ris-version)" ]; then
-  echo "$v" > ris-version
-  echo "ris-version: $v (commit it)"
-fi
+# site.ri asks GitHub for the latest ris release and updates ris-version.
 ris run site.ri
 tag="localhost/rislang-site:$(git rev-parse --short HEAD)$(git diff --quiet || echo -dirty)"
 podman build -f deploy/Containerfile -t "$tag" .
