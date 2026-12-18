@@ -73,6 +73,18 @@ CAMPFIRE = [
   ["Rails¹", "444", "226 ms", "309 MB", "", "", ""],
 ]
 
+# The four Goose evaluations ported to ris (goose-evaluations), medium
+# inputs, median of 5, ris cc3e9ba96, 2026-12-18: eval, input, Goose,
+# ris, ris/Goose. stdout equal to Goose on every row.
+GOOSE_EVAL = [
+  ["ninja", "gen-medium", "104 ms", "104 ms", "0.99x"],
+  ["json", "canada.json", "70 ms", "42 ms", "0.60x"],
+  ["json", "gharchive-30m.json", "178 ms", "204 ms", "1.14x"],
+  ["yaml", "real/medium.yaml", "121 ms", "153 ms", "1.27x"],
+  ["jq", "gh-select-m", "146 ms", "109 ms", "0.75x"],
+  ["jq", "gh-strings-m", "188 ms", "150 ms", "0.80x"],
+]
+
 # Tape against heap, ris-bench, median of 9.
 TAPE_BENCH = [
   ["respond, 1.6M DTOs", "0.67 s, 2.0 MB", "0.67 s, 1.7 MB", "1.55 s, 7.6 MB"],

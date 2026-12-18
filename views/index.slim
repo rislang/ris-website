@@ -82,6 +82,29 @@ section.bench
                 td= cell
   p.note ¹ Other machine, gzip: approximate. ris on 8 CPUs: 8 processes, one port.
 
+  h3 Goose's own evaluations, ported
+  p.sub
+    ' ninja, json, yaml and jq loaders from Goose's evaluations, ported to
+    ' ris; stdout equal to Goose on every row. Medium inputs, median of 5,
+    ' 2026-12-18, Ryzen 7 PRO 6850U.
+  .table-wrap
+    table
+      thead
+        tr
+          th eval
+          th input
+          th Goose
+          th.us ris
+          th ris/Goose
+      tbody
+        - GOOSE_EVAL.each do |row|
+          tr
+            - row.each_with_index do |cell, i|
+              - if i == 0
+                th= cell
+              - else
+                td class=(i == 3 ? "us" : nil) = cell
+
 section.agents
   h2 Built for agents
   p.sub
