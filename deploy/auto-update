@@ -3,14 +3,16 @@
 # shows. Runs from a dev worktree (~/dev/ris-website-1) on branch dev1:
 # brings it up to main, builds (site.ri updates ris-version), commits,
 # deploys, checks the links, then fast-forwards main and pushes it.
-# A systemd user timer runs it hourly; see deploy/README.md.
+# A systemd user timer runs it hourly; see deploy/README.md. FORCE=1
+# redeploys even when the live site is current.
 set -eu
 cd "$(dirname "$0")/.."
 api=https://api.github.com/repos/rislang/ris/releases/latest
 latest=$(curl -fsS -m 15 "$api" \
   | sed -n 's/.*"tag_name": *"ris-v\([^"]*\)".*/\1/p')
 [ -n "$latest" ] || { echo "no release found"; exit 1; }
-if curl -fsS -m 15 https://rislang.com/ | grep -q ">v$latest<"; then
+if [ -z "${FORCE:-}" ] && curl -fsS -m 15 https://rislang.com/ \
+  | grep -q ">v$latest<"; then
   exit 0
 fi
 echo "rislang.com is behind ris v$latest; redeploying"
