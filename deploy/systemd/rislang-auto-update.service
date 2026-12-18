@@ -1,0 +1,9 @@
+[Unit]
+Description=Redeploy rislang.com when a new ris release is out
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/dev/ris-website-1
+Environment=PATH=%h/.local/bin:%h/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/dev/ris-website-1/deploy/auto-update
+TimeoutStartSec=30min

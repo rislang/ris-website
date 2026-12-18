@@ -1,0 +1,29 @@
+#!/bin/sh
+# Redeploys rislang.com when a newer ris release is out than the live site
+# shows. Runs from a dev worktree (~/dev/ris-website-1) on branch dev1:
+# brings it up to main, builds (site.ri updates ris-version), commits,
+# deploys, checks the links, then fast-forwards main and pushes it.
+# A systemd user timer runs it hourly; see deploy/README.md.
+set -eu
+cd "$(dirname "$0")/.."
+api=https://api.github.com/repos/rislang/ris/releases/latest
+latest=$(curl -fsS -m 15 "$api" \
+  | sed -n 's/.*"tag_name": *"ris-v\([^"]*\)".*/\1/p')
+[ -n "$latest" ] || { echo "no release found"; exit 1; }
+if curl -fsS -m 15 https://rislang.com/ | grep -q ">v$latest<"; then
+  exit 0
+fi
+echo "rislang.com is behind ris v$latest; redeploying"
+[ -z "$(git status --porcelain)" ] || { echo "worktree not clean"; exit 1; }
+main=$(git rev-parse --path-format=absolute --git-common-dir)/..
+git merge -q --ff-only main
+deploy/build
+git add ris-version
+git commit -qm "Show ris v$latest" || true
+git commit -qam "Deploy $(git rev-parse --short HEAD) to con"
+mer deploy
+sleep 5
+deploy/check-links
+git -C "$main" merge -q --ff-only dev1
+git -C "$main" push -q origin main
+echo "rislang.com now shows ris v$latest"
