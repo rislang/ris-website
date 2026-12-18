@@ -2,7 +2,7 @@
 # on con. Build the image from a fresh _site/ with a tag of its own (rollback needs the old
 # one to stay), then deploy; see deploy/README.md.
 service: rislang
-image: localhost/rislang-site:998e217
+image: localhost/rislang-site:e005cb9
 
 servers:
   web:
