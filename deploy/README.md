@@ -11,5 +11,5 @@ deploy/check-links  # every link on the live pages answers
 ```
 
 First time on a host: `mer server bootstrap con` (as the admin user), then `mer setup`.
-`ssl: true` needs rislang.com and www.rislang.com pointing at con (169.58.55.36) first,
+`ssl: true` needs rislang.com and www.rislang.com pointing at con first (DNS only while Caddy gets it),
 or Caddy cannot get a certificate.
