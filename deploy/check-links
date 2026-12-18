@@ -31,5 +31,11 @@ for h in $(grep -oh 'href="[a-z]*\.html#[^"]*"' "$t"/*.html | sort -u); do
   h=${h#href=\"}; h=${h%\"}
   grep -q "id=\"${h#*#}\"" "$t/${h%%#*}" || { echo "no anchor: $h"; bad=1; }
 done
+latest=$(curl -fsS -m 15 \
+  https://api.github.com/repos/rislang/ris/releases/latest \
+  | sed -n 's/.*"tag_name": *"ris-v\([^"]*\)".*/\1/p') || true
+if [ -n "$latest" ] && ! grep -q ">v$latest<" "$t/index.html"; then
+  echo "site does not show the latest ris release v$latest"; bad=1
+fi
 [ $bad = 0 ] && echo "links ok"
 exit $bad

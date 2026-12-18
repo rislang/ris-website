@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-18 · 1.3@a62b2e2e
+
+* The ris version comes from `ris-version`, which deploy/build sets
+  to the latest GitHub release.
+
 ## 2026-12-18 · 1.1@8d438f9d, 1.2@c2ee934e
 
 * First clauses of SPEC.md: the home page's tables, and `->` shown as

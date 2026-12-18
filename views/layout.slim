@@ -22,7 +22,7 @@ html lang="en"
             rect x="26.5" y="76.5" width="31" height="7"
           g.cells
           text x="64" y="92" font-family="Inter, sans-serif" font-weight="800" font-style="italic" font-size="84" letter-spacing="-3" fill="currentColor" ris
-        span.ver= "v#{VERSION}"
+        a.ver href="#{REPO}/releases/tag/ris-v#{VERSION}" = "v#{VERSION}"
       nav
         - PAGES.each do |page|
           - target, _t, label = page
