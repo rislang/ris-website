@@ -1,5 +1,6 @@
 # Local preview: ris run site.ri && ris run serve.ri
 # Optional port: ris run serve.ri -- 3001
+@[NoSpec("local preview server; run by hand")]
 module serve
 
 import std/file::{File}

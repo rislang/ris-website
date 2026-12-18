@@ -1,0 +1,6 @@
+# Changelog
+
+## 2026-12-18 · 1.1@8d438f9d, 1.2@c2ee934e
+
+* First clauses of SPEC.md: the home page's tables, and `->` shown as
+  typed in code samples.

@@ -110,25 +110,25 @@ PAGES = [
   ["learn.html", "Learn ris", "Learn"],
 ]
 
-def code(name: String) -> String
+private def code(name: String) -> String
   highlight(File.read(File.join(__DIR__, "code", name)))
 end
 
-def layout(file: String, title: String, content: String) -> String
+private def layout(file: String, title: String, content: String) -> String
   Slim.render("views/layout.slim", content.bytesize + 4096)
 end
 
-def home -> String
+private def home -> String
   install = File.read(File.join(__DIR__, "code", "install.txt"))
   Slim.render("views/index.slim", 32768)
 end
 
-def packs -> String
+private def packs -> String
   packs_mod = "module example.com/me/app\n\nrequire github.com/domify/slim v0.3.0\n"
   Slim.render("views/packs.slim", 16384)
 end
 
-def learn -> String
+private def learn -> String
   agent_prompt = File.read(File.join(__DIR__, "code", "agent-prompt.txt"))
   Slim.render("views/learn.slim", 131072)
 end
@@ -155,3 +155,14 @@ Dir.children(assets).each do |name|
   puts "copied #{name}"
 end
 File.write(File.join(dest, "CNAME"), "rislang.com\n")
+
+spec 1.1  # The home page shows the ris-bench, Campfire and Goose evaluation…
+  home.includes?("respond.ri") == true
+  home.includes?("Campfire port") == true
+  home.includes?("evaluations, ported") == true
+end
+
+spec 1.2  # Code samples keep `->` as typed: the highlighter escapes it, and…
+  code("learn-crystal.ri").includes?(") -&gt; ") == true
+  File.read(File.join(__DIR__, "assets", "site.css")).includes?("font-variant-ligatures: none") == true
+end

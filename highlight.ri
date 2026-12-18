@@ -1,6 +1,7 @@
 # ris source as HTML with <span>s for comments, strings, keywords, types and
 # symbols. A small lexer, not a parser: it only has to colour the samples on
 # this site. Every character of the source is escaped.
+@[NoSpec("internal to the site generator")]
 module highlight
 
 import std/text
